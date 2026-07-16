@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "server.mjs", "use": "@vercel/node" },
+    { "src": "book-digest-api-app.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/generate", "dest": "server.mjs" },
+    { "src": "/(.*)", "dest": "book-digest-api-app.html" }
+  ]
+}

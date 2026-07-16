@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Digest API App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+  <style>
+    :root {
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
+      --radius-md: .5rem; --radius-lg: .75rem; --radius-xl: 1rem;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #f3f0ec;
+      --color-text: #28251d; --color-text-muted: #66635c; --color-border: #d4d1ca; --color-divider: #dcd9d5;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-text-inverse: #f9f8f4; --color-error:#a12c7b;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#22211f;
+      --color-text:#cdccca; --color-text-muted:#96938c; --color-border:#393836; --color-divider:#262523;
+      --color-primary:#4f98a3; --color-primary-hover:#227f8b; --color-text-inverse:#171614; --color-error:#d163a7;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font-body);font-size:var(--text-base);line-height:1.6;background:var(--color-bg);color:var(--color-text)}
+    button,input,textarea,select{font:inherit;color:inherit}
+    .shell{max-width:1200px;margin:0 auto;padding:var(--space-6)}
+    .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-4);margin-bottom:var(--space-8)}
+    h1{font-family:var(--font-display);font-size:var(--text-xl);line-height:1.05}
+    .sub{color:var(--color-text-muted);max-width:64ch}
+    .theme{min-height:44px;padding:.8rem 1rem;border-radius:999px;background:var(--color-surface);border:1px solid rgba(0,0,0,.08)}
+    .grid{display:grid;grid-template-columns:1.08fr .92fr;gap:var(--space-6)}
+    .panel{background:var(--color-surface);border:1px solid rgba(0,0,0,.08);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+    .panel-inner{padding:var(--space-6);display:grid;gap:var(--space-4)}
+    label{font-size:var(--text-sm);font-weight:600}
+    input,textarea,select{width:100%;padding:.9rem 1rem;border-radius:var(--radius-md);border:1px solid rgba(0,0,0,.12);background:var(--color-surface-2)}
+    textarea{resize:vertical}
+    .promptbox{min-height:220px}
+    .resultbox{min-height:350px}
+    .row{display:flex;gap:var(--space-3);flex-wrap:wrap}
+    .btn{min-height:44px;padding:.85rem 1.1rem;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:var(--color-surface-2)}
+    .btn-primary{background:var(--color-primary);color:var(--color-text-inverse);border-color:transparent}
+    .btn-primary:hover{background:var(--color-primary-hover)}
+    .meta{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .notice{padding:1rem;border-radius:var(--radius-lg);background:var(--color-surface-offset);color:var(--color-text-muted)}
+    .error{color:var(--color-error);font-size:var(--text-sm)}
+    .preview{border-top:1px solid var(--color-divider);background:var(--color-surface-2)}
+    .doc{max-width:72ch;margin:0 auto}
+    .doc h1,.doc h2,.doc h3{margin:1.2rem 0 .65rem;line-height:1.15}
+    .doc h1{font-family:var(--font-display);font-size:2rem}
+    .doc p,.doc li{margin-bottom:.7rem}
+    .doc ul,.doc ol{padding-left:1.25rem;margin-bottom:.8rem}
+    .doc blockquote{border-left:3px solid var(--color-divider);padding-left:1rem;color:var(--color-text-muted)}
+    @media (max-width: 920px){.grid{grid-template-columns:1fr}.shell{padding:var(--space-4)}}
+    @media print{.topbar,.controls,.meta,.notice,.error{display:none!important}.grid{display:block}.panel{border:none;box-shadow:none;background:#fff}.preview{border:none;background:#fff}.panel-inner{padding:0}.doc{max-width:none}body{background:#fff;color:#111}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Book Digest API App</h1>
+        <p class="sub">Enter a book title and author, run your saved prompt through an API-connected backend, preview the markdown result, and export a clean PDF.</p>
+      </div>
+      <button type="button" class="theme" id="themeToggle">Dark mode</button>
+    </header>
+
+    <main class="grid">
+      <section class="panel controls">
+        <div class="panel-inner">
+          <div>
+            <label for="book">Book name</label>
+            <input id="book" placeholder="Deep Work" />
+          </div>
+          <div>
+            <label for="author">Author</label>
+            <input id="author" placeholder="Cal Newport" />
+          </div>
+          <div>
+            <label for="model">Model</label>
+            <select id="model">
+              <option value="sonar">sonar</option>
+              <option value="sonar-pro" selected>sonar-pro</option>
+              <option value="sonar-reasoning-pro">sonar-reasoning-pro</option>
+            </select>
+          </div>
+          <div>
+            <label for="prompt">Master prompt</label>
+            <textarea id="prompt" class="promptbox"></textarea>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" id="copyPrompt">Copy final prompt</button>
+            <button type="button" class="btn btn-primary" id="generate">Generate digest</button>
+          </div>
+          <p class="meta">The app sends the final prompt to your own backend route at <code>/api/generate</code>. Your Perplexity API key stays server-side.</p>
+          <p class="error" id="error"></p>
+          <div>
+            <label for="result">Generated result</label>
+            <textarea id="result" class="resultbox" placeholder="The generated digest will appear here..."></textarea>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" id="previewBtn">Preview document</button>
+            <button type="button" class="btn" id="downloadMd">Download markdown</button>
+            <button type="button" class="btn btn-primary" id="pdfBtn">Save as PDF</button>
+          </div>
+          <div class="notice">
+            For best quality, keep the prompt explicit and use a strong model. The PDF step does not reduce content quality; it only formats the final text for export.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel preview">
+        <div class="panel-inner">
+          <article class="doc" id="docPreview">
+            <h1>Preview</h1>
+            <p>Your generated digest will render here as a document preview.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultPrompt = `Act as an expert literary analyst and executive summarizer. I want you to create a highly detailed, comprehensive digest of the book "{{BOOK_TITLE}}" by {{BOOK_AUTHOR}}. My goal is to fully understand the book's core arguments, narrative arc, and key insights as a direct substitute for reading the full text. This digest must be substantial—detailed enough to serve as a 20-to-30-minute read. Please prioritize depth, retention of the author's original tone, and comprehensive detail over brevity. Do not skip over the nuance. Please structure the digest using the following sections: Core Premise & Thesis: A strong, comprehensive overview of the book's primary message, objective, or main plot. Detailed Chapter-by-Chapter Breakdown: This should be the longest section. Summarize each chapter (or major part) individually. Include the specific arguments made, pivotal plot points, and the logical progression of the author's ideas. Key Stories, Case Studies & Anecdotes: Retell the 3-5 most important stories or examples the author uses to illustrate their points. Explain the context of the story and why the author included it. Crucial Quotes: Extract 7-10 of the most impactful, defining sentences or passages directly from the text. Below each quote, provide a 1-sentence explanation of its significance. Core Themes & Concepts: A deep dive into the major recurring themes, frameworks, or mental models presented in the book. Final Takeaways: (If non-fiction) List the actionable advice and how to apply it. (If fiction) Explain the lasting impact, character resolutions, or moral of the story. Format the output using clear Markdown headings, bullet points, and bold text for readability.`;
+
+    const el = {
+      book: document.getElementById('book'),
+      author: document.getElementById('author'),
+      model: document.getElementById('model'),
+      prompt: document.getElementById('prompt'),
+      result: document.getElementById('result'),
+      error: document.getElementById('error'),
+      preview: document.getElementById('docPreview'),
+      theme: document.getElementById('themeToggle')
+    };
+    el.prompt.value = defaultPrompt;
+
+    function bookLabel() {
+      const book = el.book.value.trim();
+      const author = el.author.value.trim();
+      if (book && author) return `${book} — ${author}`;
+      return book || author || 'Untitled Book';
+    }
+
+    function finalPrompt() {
+      const book = el.book.value.trim() || 'Unknown Title';
+      const author = el.author.value.trim() || 'Unknown Author';
+      return el.prompt.value
+        .replace(/\{\{BOOK_TITLE\}\}/g, book)
+        .replace(/\{\{BOOK_AUTHOR\}\}/g, author)
+        .replace(/replace with book name and author/g, `${book} by ${author}`);
+    }
+
+    function renderDoc() {
+      const body = el.result.value.trim();
+      if (!body) {
+        el.preview.innerHTML = '<h1>Preview</h1><p>Your generated digest will render here as a document preview.</p>';
+        return;
+      }
+      const md = `# ${bookLabel()}\n\n${body}`;
+      el.preview.innerHTML = window.marked ? marked.parse(md) : md.replace(/\n/g, '<br>');
+    }
+
+    async function generateDigest() {
+      el.error.textContent = '';
+      const book = el.book.value.trim();
+      if (!book) {
+        el.error.textContent = 'Add at least the book name first.';
+        return;
+      }
+      const button = document.getElementById('generate');
+      const original = button.textContent;
+      button.textContent = 'Generating…';
+      button.disabled = true;
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: el.model.value,
+            prompt: finalPrompt(),
+            book: el.book.value.trim(),
+            author: el.author.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        el.result.value = data.output || '';
+        renderDoc();
+      } catch (err) {
+        el.error.textContent = err.message || 'Something went wrong.';
+      } finally {
+        button.textContent = original;
+        button.disabled = false;
+      }
+    }
+
+    function download(name, text, type) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('copyPrompt').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(finalPrompt()); } catch {}
+    });
+    document.getElementById('generate').addEventListener('click', generateDigest);
+    document.getElementById('previewBtn').addEventListener('click', renderDoc);
+    document.getElementById('pdfBtn').addEventListener('click', () => { renderDoc(); window.print(); });
+    document.getElementById('downloadMd').addEventListener('click', () => {
+      download(
+        `${bookLabel().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'book-digest'}.md`,
+        `# ${bookLabel()}\n\n${el.result.value.trim()}`,
+        'text/markdown'
+      );
+    });
+
+    (() => {
+      let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      function sync() {
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        el.theme.textContent = dark ? 'Light mode' : 'Dark mode';
+      }
+      sync();
+      el.theme.addEventListener('click', () => { dark = !dark; sync(); });
+    })();
+  </script>
+</body>
+</html>
